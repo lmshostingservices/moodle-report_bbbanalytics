@@ -44,18 +44,16 @@ final class recordings_table_test extends \advanced_testcase {
      * @return int[]
      */
     protected function sorted_ids(string $sort, int $dir, array $filters = []): array {
-        if ($sort !== '') {
-            $_GET['tsort'] = $sort;
-            $_GET['tdir'] = $dir;
-        }
         $table = new recordings_table(
             new \moodle_url('/report/bbbanalytics/index.php'),
             recording_query::clean_filters($filters)
         );
         $table->setup();
+        if ($sort !== '') {
+            $table->set_sortdata([['sortby' => $sort, 'sortorder' => $dir]]);
+        }
         $table->query_db(50, false);
         $ids = array_map('intval', array_keys($table->rawdata));
-        unset($_GET['tsort'], $_GET['tdir']);
         return $ids;
     }
 

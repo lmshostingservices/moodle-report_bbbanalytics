@@ -48,10 +48,10 @@ final class recordings_table_test extends \advanced_testcase {
             new \moodle_url('/report/bbbanalytics/index.php'),
             recording_query::clean_filters($filters)
         );
-        $table->setup();
         if ($sort !== '') {
             $table->set_sortdata([['sortby' => $sort, 'sortorder' => $dir]]);
         }
+        $table->setup();
         $table->query_db(50, false);
         $ids = array_map('intval', array_keys($table->rawdata));
         return $ids;

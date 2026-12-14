@@ -71,6 +71,7 @@ if ($filters['status'] !== recording_query::STATUS_ANY) {
     $urlparams['status'] = $filters['status'];
 }
 
+require_login(null, false);
 admin_externalpage_setup('reportbbbanalytics', '', $urlparams, '', ['pagelayout' => 'report']);
 $context = context_system::instance();
 require_capability('report/bbbanalytics:view', $context);

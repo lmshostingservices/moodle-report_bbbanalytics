@@ -104,13 +104,13 @@ class get_engagement extends feed_base {
                 'id' => new external_value(PARAM_INT, 'Engagement row ID (use for incremental sync)'),
                 'recordingdbid' => $int('Recording database ID, when the session was recorded'),
                 'recordingid' => new external_value(
-                    PARAM_RAW,
+                    PARAM_TEXT,
                     'BigBlueButton recording ID',
                     VALUE_REQUIRED,
                     null,
                     NULL_ALLOWED
                 ),
-                'meetingid' => new external_value(PARAM_RAW, 'Moodle meeting ID of the session'),
+                'meetingid' => new external_value(PARAM_TEXT, 'Moodle meeting ID of the session'),
                 'bigbluebuttonbnid' => new external_value(PARAM_INT, 'BigBlueButton activity instance ID'),
                 'courseid' => new external_value(PARAM_INT, 'Course ID'),
                 'courseshortname' => $text('Course short name'),

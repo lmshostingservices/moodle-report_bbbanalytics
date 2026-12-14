@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 - 2026-12-14
+
+- Web service recording and meeting IDs use the stricter PARAM_TEXT type.
+- The report pages call require_login() explicitly before the admin page setup.
+- README now has Summary and Description sections.
+
 ## 1.1.0 (2026121405)
 
 - Class stats in the main table: attendees, average time in session, chat messages, hand raises and

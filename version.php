@@ -25,11 +25,11 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'report_bbbanalytics';
-$plugin->version = 2026121405;
+$plugin->version = 2026121406;
 $plugin->requires = 2024100700;
 $plugin->supported = [405, 503];
 $plugin->maturity = MATURITY_STABLE;
-$plugin->release = '1.1.0';
+$plugin->release = '1.1.1';
 $plugin->dependencies = [
     'mod_bigbluebuttonbn' => ANY_VERSION,
 ];

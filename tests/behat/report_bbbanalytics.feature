@@ -118,3 +118,48 @@ Feature: BigBlueButton recording analytics report
     When I visit "/report/bbbanalytics/index.php"
     Then I should see "BigBlueButton recording analytics"
     And I should see "No recordings yet"
+
+  Scenario: A manager drills into a session to see participant engagement and recording views
+    Given the following "users" exist:
+      | username | firstname | lastname | email                |
+      | student1 | Aroha     | Ngata    | student1@example.com |
+      | student2 | Liam      | Nguyen   | student2@example.com |
+    And the following "activities" exist:
+      | activity        | name                | course     | idnumber |
+      | bigbluebuttonbn | Week 1 live session | SITXFSA005 | BBB1     |
+    And the following BigBlueButton sessions exist for the analytics report:
+      | activity | meeting   | start         | status |
+      | BBB1     | meeting-1 | 1772442000000 | 2      |
+    And the following BigBlueButton engagement exists for the analytics report:
+      | activity | meeting   | start         | user     | duration | talktime | chats | raisehand | moderator |
+      | BBB1     | meeting-1 | 1772442000000 | teacher1 | 3600     | 1500     | 12    | 0         | 1         |
+      | BBB1     | meeting-1 | 1772442000000 | student1 | 3000     | 300      | 4     | 2         | 0         |
+      | BBB1     | meeting-1 | 1772442000000 | student2 | 1500     | 30       | 1     | 1         | 0         |
+    And the following BigBlueButton recording views exist for the analytics report:
+      | activity | meeting   | start         | user     |
+      | BBB1     | meeting-1 | 1772442000000 | student2 |
+    And I log in as "manager1"
+    And I visit "/report/bbbanalytics/index.php"
+    When I follow "Week 1 live session"
+    Then I should see "Week 1 live session"
+    And I should see "3 participants, including 1 moderator"
+    And I should see "Moderator" in the "Tom Teacher" "table_row"
+    And I should see "50 min" in the "Aroha Ngata" "table_row"
+    And I should see "Minutes in session per participant"
+    And I should see "Interaction in this session"
+    And I should see "1 view by 1 person"
+    And I should see "Liam Nguyen" in the ".rba-results:last-child" "css_element"
+    And "Download" "button" should exist
+
+  Scenario: A session without engagement data shows a clear explanation
+    Given the following "activities" exist:
+      | activity        | name                | course     | idnumber |
+      | bigbluebuttonbn | Week 1 live session | SITXFSA005 | BBB1     |
+    And the following BigBlueButton sessions exist for the analytics report:
+      | activity | meeting   | start         | status |
+      | BBB1     | meeting-1 | 1772442000000 | 2      |
+    And I log in as "admin"
+    And I visit "/report/bbbanalytics/index.php"
+    When I follow "Week 1 live session"
+    Then I should see "No engagement data for this session"
+    And I should see "Nobody has opened this recording yet."

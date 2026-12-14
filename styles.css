@@ -617,6 +617,152 @@
     color: var(--rba-text-muted);
 }
 
+/* Charts. */
+.report-bbbanalytics .rba-chart-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--rba-space-md);
+    margin-bottom: var(--rba-space-lg);
+}
+
+.report-bbbanalytics .rba-chart {
+    min-width: 0;
+    margin-bottom: 0;
+    overflow: hidden;
+}
+
+.report-bbbanalytics .rba-chart .chart-area {
+    margin: 0;
+}
+
+/* Core sizes charts to the window (48vw x 48vh); inside a card they must fill the card instead. */
+.report-bbbanalytics .rba-chart .chart-area .chart-image {
+    width: 100%;
+    max-width: 100%;
+    height: var(--rba-chart-height, 340px);
+    margin: 0;
+}
+
+.report-bbbanalytics .rba-chart canvas {
+    max-width: 100%;
+}
+
+.report-bbbanalytics .rba-chart .chart-table-expand a,
+.report-bbbanalytics .rba-chart .chart-table-expand button {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--rba-primary);
+}
+
+/* Recording ID under the created time. */
+.report-bbbanalytics .rba-recid {
+    max-width: 16ch;
+    overflow: hidden;
+    font-family: var(--bs-font-monospace, monospace);
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Note under the summary tiles. */
+.report-bbbanalytics .rba-cached-note {
+    margin: calc(-1 * var(--rba-space-sm)) 0 var(--rba-space-lg);
+}
+
+/* Session page. */
+.report-bbbanalytics .rba-back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--rba-space-xxs);
+    margin-bottom: var(--rba-space-md);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    color: var(--rba-primary);
+    text-decoration: none;
+}
+
+.report-bbbanalytics .rba-back:hover,
+.report-bbbanalytics .rba-back:focus {
+    text-decoration: underline;
+}
+
+.report-bbbanalytics .rba-back .icon {
+    margin: 0;
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+}
+
+.report-bbbanalytics .rba-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--rba-space-sm);
+}
+
+.report-bbbanalytics .rba-facts {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--rba-space-md);
+    margin: var(--rba-space-lg) 0;
+}
+
+.report-bbbanalytics .rba-fact {
+    min-width: 0;
+}
+
+.report-bbbanalytics .rba-fact dt {
+    margin: 0 0 var(--rba-space-xxs);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1rem;
+    text-transform: uppercase;
+    color: var(--rba-text-muted);
+}
+
+.report-bbbanalytics .rba-fact dd {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    color: var(--rba-text);
+}
+
+.report-bbbanalytics .rba-fact dd a {
+    font-weight: 500;
+    color: var(--rba-primary);
+}
+
+.report-bbbanalytics .rba-code--full {
+    max-width: 100%;
+}
+
+.report-bbbanalytics .rba-chip-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--rba-control-h-sm);
+    padding: var(--rba-space-xxs) var(--rba-space-sm);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    white-space: nowrap;
+    color: var(--rba-primary);
+    background: var(--rba-primary-light);
+    border-radius: var(--rba-radius-md);
+    text-decoration: none;
+}
+
+.report-bbbanalytics .rba-chip-link:hover,
+.report-bbbanalytics .rba-chip-link:focus {
+    color: var(--rba-primary-hover);
+    text-decoration: underline;
+}
+
+.report-bbbanalytics .rba-participants td {
+    font-variant-numeric: tabular-nums;
+}
+
 @media (min-width: 768px) {
     .report-bbbanalytics .rba-kpis {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -629,6 +775,10 @@
     .report-bbbanalytics .rba-field--wide {
         grid-column: span 2;
     }
+
+    .report-bbbanalytics .rba-facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 @media (min-width: 992px) {
@@ -637,6 +787,18 @@
     }
 
     .report-bbbanalytics .rba-filters-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .report-bbbanalytics .rba-chart-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .report-bbbanalytics .rba-chart--wide {
+        grid-column: span 2;
+    }
+
+    .report-bbbanalytics .rba-facts {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }

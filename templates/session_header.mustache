@@ -1,0 +1,79 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template report_bbbanalytics/session_header
+
+    Header for one BigBlueButton session: activity, status, course, category, time and recording.
+
+    Context variables required for this template:
+    * backurl - Link back to the main report
+    * title - Activity name
+    * statuslabel - Recording status label
+    * statustone - success, info, warning, danger or neutral
+    * course - Course short name
+    * coursefull - Course full name
+    * courseurl - Course link, or empty
+    * category - Category name
+    * created - Formatted creation time
+    * recordingid - BigBlueButton recording ID
+    * activityurl - Activity link, or empty
+
+    Example context (json):
+    {
+        "backurl": "https://example.com/report/bbbanalytics/index.php",
+        "title": "SITXFSA005 Weekly live session",
+        "statuslabel": "Processed",
+        "statustone": "success",
+        "course": "SITXFSA005",
+        "coursefull": "Use hygienic practices for food safety",
+        "courseurl": "https://example.com/course/view.php?id=2",
+        "category": "Kitchen operations",
+        "created": "Tuesday, 6 October 2026, 7:08 PM",
+        "recordingid": "bef7a67b1fb8a130e10ca3ab81504b4c7e1bae1f-1791313114399",
+        "activityurl": "https://example.com/mod/bigbluebuttonbn/view.php?id=12"
+    }
+}}
+<div class="rba-header rba-session-header">
+    <a class="rba-back" href="{{backurl}}">{{#pix}} t/left, core {{/pix}}{{#str}} backtoreport, report_bbbanalytics {{/str}}</a>
+    <p class="rba-eyebrow">{{#str}} sessiondetails, report_bbbanalytics {{/str}}</p>
+    <div class="rba-title-row">
+        <h2 class="rba-title">{{title}}</h2>
+        <span class="rba-badge rba-badge--{{statustone}}">{{statuslabel}}</span>
+    </div>
+    <dl class="rba-facts">
+        <div class="rba-fact">
+            <dt>{{#str}} col_course, report_bbbanalytics {{/str}}</dt>
+            <dd>{{#courseurl}}<a href="{{courseurl}}">{{course}}</a>{{/courseurl}}{{^courseurl}}{{course}}{{/courseurl}}
+                <span class="rba-meta">{{coursefull}}</span></dd>
+        </div>
+        <div class="rba-fact">
+            <dt>{{#str}} col_categoryname, report_bbbanalytics {{/str}}</dt>
+            <dd>{{category}}</dd>
+        </div>
+        <div class="rba-fact">
+            <dt>{{#str}} col_timecreated, report_bbbanalytics {{/str}}</dt>
+            <dd>{{created}}</dd>
+        </div>
+        <div class="rba-fact">
+            <dt>{{#str}} col_recordingid, report_bbbanalytics {{/str}}</dt>
+            <dd><code class="rba-code rba-code--full">{{recordingid}}</code></dd>
+        </div>
+    </dl>
+    {{#activityurl}}
+    <a class="btn btn-secondary rba-btn rba-btn--secondary" href="{{activityurl}}">{{#str}} openactivity, report_bbbanalytics {{/str}}</a>
+    {{/activityurl}}
+</div>

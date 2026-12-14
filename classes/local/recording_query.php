@@ -166,6 +166,15 @@ class recording_query {
     }
 
     /**
+     * Parameters used by {@see from()}.
+     *
+     * @return array
+     */
+    public static function from_params(): array {
+        return ['rbamodname' => 'bigbluebuttonbn'];
+    }
+
+    /**
      * Build the WHERE clause and parameters for a set of filters.
      *
      * @param array $filters output of {@see clean_filters()}
@@ -175,7 +184,7 @@ class recording_query {
         global $DB;
 
         $conditions = ['1 = 1'];
-        $params = ['rbamodname' => 'bigbluebuttonbn'];
+        $params = [];
 
         if (!empty($filters['sinceid'])) {
             $conditions[] = 'r.id > :rbasinceid';
@@ -219,7 +228,26 @@ class recording_query {
     public static function count(array $filters): int {
         global $DB;
         [$where, $params] = self::where($filters);
-        return (int) $DB->count_records_sql('SELECT COUNT(1) FROM ' . self::from() . ' WHERE ' . $where, $params);
+        $from = self::count_from($filters);
+        if ($from === self::from()) {
+            $params += self::from_params();
+        }
+        return (int) $DB->count_records_sql('SELECT COUNT(1) FROM ' . $from . ' WHERE ' . $where, $params);
+    }
+
+    /**
+     * FROM clause for counting: the joins are only needed when filtering by category or course.
+     *
+     * On large sites this turns a five-table count into a single-table count.
+     *
+     * @param array $filters
+     * @return string
+     */
+    public static function count_from(array $filters): string {
+        if (!empty($filters['categoryid']) || ($filters['coursesearch'] ?? '') !== '') {
+            return self::from();
+        }
+        return '{bigbluebuttonbn_recordings} r';
     }
 
     /**
@@ -234,7 +262,20 @@ class recording_query {
         global $DB;
         [$where, $params] = self::where($filters);
         $sql = 'SELECT ' . self::fields() . ' FROM ' . self::from() . ' WHERE ' . $where . ' ORDER BY r.id ASC';
-        return $DB->get_records_sql($sql, $params, $offset, $limit);
+        return $DB->get_records_sql($sql, $params + self::from_params(), $offset, $limit);
+    }
+
+    /**
+     * One recording with its activity, course and category.
+     *
+     * @param int $id recording database ID
+     * @return \stdClass|null
+     */
+    public static function get(int $id): ?\stdClass {
+        global $DB;
+        $sql = 'SELECT ' . self::fields() . ' FROM ' . self::from() . ' WHERE r.id = :rbaid';
+        $record = $DB->get_record_sql($sql, self::from_params() + ['rbaid' => $id]);
+        return $record ?: null;
     }
 
     /**

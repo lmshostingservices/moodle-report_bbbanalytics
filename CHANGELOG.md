@@ -1,6 +1,19 @@
 # Changelog
 
-## 1.0.0 (2026121401)
+## 1.1.0 (2026121405)
+
+- Class stats in the main table: attendees, average time in session, chat messages, hand raises and
+  recording views.
+- A page for each class: every participant's engagement (join and leave times, time in session, talk
+  time, chats, hand raises, poll votes, reactions, webcam and screen share), who watched the recording,
+  two charts, and downloads.
+- Web service functions report_bbbanalytics_get_engagement and report_bbbanalytics_get_views
+  (incremental feeds), added to the "BBB Analytics (Read-Only)" service.
+- New capability report/bbbanalytics:viewengagement (personal data; Manager by default).
+- Summary figures for sessions, people and recording views with engagement data, cached for 10 minutes.
+- Faster counts on large sites; names in downloads and the web service are plain text.
+
+## 1.0.0 (2026121400)
 
 First release.
 

@@ -32,4 +32,12 @@ $capabilities = [
             'manager' => CAP_ALLOW,
         ],
     ],
+    'report/bbbanalytics:viewengagement' => [
+        'riskbitmask' => RISK_PERSONAL,
+        'captype' => 'read',
+        'contextlevel' => CONTEXT_SYSTEM,
+        'archetypes' => [
+            'manager' => CAP_ALLOW,
+        ],
+    ],
 ];

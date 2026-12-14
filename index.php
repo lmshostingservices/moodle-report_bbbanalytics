@@ -22,6 +22,8 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use report_bbbanalytics\local\dashboard_cache;
+use report_bbbanalytics\local\engagement_query;
 use report_bbbanalytics\local\recording_query;
 use report_bbbanalytics\table\recordings_table;
 
@@ -73,8 +75,9 @@ admin_externalpage_setup('reportbbbanalytics', '', $urlparams, '', ['pagelayout'
 $context = context_system::instance();
 require_capability('report/bbbanalytics:view', $context);
 
+$canengagement = has_capability('report/bbbanalytics:viewengagement', $context);
 $baseurl = new moodle_url('/report/bbbanalytics/index.php', $urlparams);
-$table = new recordings_table($baseurl, $filters, $download);
+$table = new recordings_table($baseurl, $filters, $download, $canengagement);
 
 if ($table->is_downloading()) {
     core_php_time_limit::raise();
@@ -88,9 +91,11 @@ $PAGE->set_title(get_string('pluginname', 'report_bbbanalytics'));
 $PAGE->set_heading($SITE->fullname);
 $PAGE->add_body_class('report-bbbanalytics-page');
 
-$summary = recording_query::summary();
-$matching = $summary->total > 0 ? recording_query::count($filters) : 0;
+$summary = dashboard_cache::get('summary', fn() => recording_query::summary());
 $hasfilters = !empty(array_diff_key($urlparams, ['perpage' => true]));
+// Live counts (cheap) so the table, its "X of Y" line and the empty state never lag behind the cached tiles.
+$alltotal = recording_query::count(recording_query::clean_filters([]));
+$matching = $hasfilters ? recording_query::count($filters) : $alltotal;
 
 // Filter options.
 $statusoptions = [[
@@ -154,7 +159,41 @@ echo $OUTPUT->render_from_template('report_bbbanalytics/header', [
 ]);
 echo $OUTPUT->render_from_template('report_bbbanalytics/summary', ['cards' => $cards]);
 
-if ($summary->total === 0) {
+if ($canengagement && $alltotal > 0) {
+    $engagement = dashboard_cache::get('engagement', fn() => engagement_query::site_summary());
+    // The BigBlueButton "Register live sessions" setting decides whether new engagement data arrives.
+    $collecting = !empty(\mod_bigbluebuttonbn\local\config::get('meetingevents_enabled'));
+    echo $OUTPUT->render_from_template('report_bbbanalytics/summary', ['cards' => [
+        [
+            'label' => get_string('kpi_sessions', 'report_bbbanalytics'),
+            'value' => recording_query::format_count($engagement->sessions),
+            'icon' => 'i/calendar',
+            'tone' => 'primary',
+        ],
+        [
+            'label' => get_string('kpi_people', 'report_bbbanalytics'),
+            'value' => recording_query::format_count($engagement->people),
+            'icon' => 'i/users',
+            'tone' => 'success',
+        ],
+        [
+            'label' => get_string('kpi_recordingviews', 'report_bbbanalytics'),
+            'value' => recording_query::format_count($engagement->views),
+            'icon' => 'i/preview',
+            'tone' => 'info',
+        ],
+        [
+            'label' => get_string('kpi_coverage', 'report_bbbanalytics'),
+            'value' => $collecting ? get_string('kpi_on', 'report_bbbanalytics') : get_string('kpi_off', 'report_bbbanalytics'),
+            'icon' => 'i/info',
+            'tone' => $collecting ? 'success' : 'warning',
+        ],
+    ]]);
+    echo html_writer::tag('p', get_string('cachednote', 'report_bbbanalytics'), ['class' => 'rba-help rba-cached-note']);
+}
+
+
+if ($alltotal === 0) {
     echo $OUTPUT->render_from_template('report_bbbanalytics/empty_state', [
         'title' => get_string('emptytitle', 'report_bbbanalytics'),
         'message' => get_string('emptymessage', 'report_bbbanalytics'),
@@ -177,7 +216,7 @@ if ($summary->total === 0) {
     echo html_writer::start_div('rba-card rba-results');
     echo html_writer::tag('p', get_string('matching', 'report_bbbanalytics', [
         'count' => recording_query::format_count($matching),
-        'total' => recording_query::format_count($summary->total),
+        'total' => recording_query::format_count($alltotal),
     ]), ['class' => 'rba-results-count', 'role' => 'status']);
 
     if ($matching === 0) {

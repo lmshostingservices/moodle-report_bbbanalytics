@@ -33,12 +33,31 @@ $functions = [
         'loginrequired' => true,
         'capabilities' => 'report/bbbanalytics:view',
     ],
+    'report_bbbanalytics_get_engagement' => [
+        'classname' => \report_bbbanalytics\external\get_engagement::class,
+        'description' => 'Returns per-participant engagement for BigBlueButton sessions (time in session, talk time, '
+            . 'chat messages, hand raises, poll votes and more), as an incremental feed (read only).',
+        'type' => 'read',
+        'ajax' => false,
+        'loginrequired' => true,
+        'capabilities' => 'report/bbbanalytics:view, report/bbbanalytics:viewengagement',
+    ],
+    'report_bbbanalytics_get_views' => [
+        'classname' => \report_bbbanalytics\external\get_views::class,
+        'description' => 'Returns who opened which BigBlueButton recording and when, as an incremental feed (read only).',
+        'type' => 'read',
+        'ajax' => false,
+        'loginrequired' => true,
+        'capabilities' => 'report/bbbanalytics:view, report/bbbanalytics:viewengagement',
+    ],
 ];
 
 $services = [
     'BBB Analytics (Read-Only)' => [
         'functions' => [
             'report_bbbanalytics_get_recordings',
+            'report_bbbanalytics_get_engagement',
+            'report_bbbanalytics_get_views',
         ],
         'restrictedusers' => 1,
         'enabled' => 0,

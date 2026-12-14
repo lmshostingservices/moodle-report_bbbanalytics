@@ -84,4 +84,89 @@ trait generator_helper {
 
         return compact('parent', 'child', 'other', 'course1', 'course2', 'bbb1', 'bbb2', 'ids');
     }
+
+    /**
+     * Insert a recording whose ID is derived from a meeting ID, as BigBlueButton does.
+     *
+     * @param int $courseid
+     * @param int $instanceid
+     * @param string $meetingid Moodle meeting ID
+     * @param string $start BigBlueButton start time in milliseconds
+     * @param int $status
+     * @return \stdClass the recording row
+     */
+    protected function add_session_recording(
+        int $courseid,
+        int $instanceid,
+        string $meetingid,
+        string $start,
+        int $status = 2
+    ): \stdClass {
+        global $DB;
+        $id = $this->add_recording($courseid, $instanceid, $status, (int) substr($start, 0, 10), sha1($meetingid) . '-' . $start);
+        return $DB->get_record('bigbluebuttonbn_recordings', ['id' => $id]);
+    }
+
+    /**
+     * Insert a Summary (engagement) log row as BigBlueButton sends it.
+     *
+     * @param \stdClass $recording
+     * @param string $meetingid
+     * @param int $userid
+     * @param array $engagement engagement counters (BigBlueButton names)
+     * @param int $duration seconds
+     * @param bool $moderator
+     * @param string|null $start override the start time used in recordid
+     * @return int log ID
+     */
+    protected function add_summary(
+        \stdClass $recording,
+        string $meetingid,
+        int $userid,
+        array $engagement,
+        int $duration = 1800,
+        bool $moderator = false,
+        ?string $start = null
+    ): int {
+        global $DB;
+        $start = $start ?? substr($recording->recordingid, strrpos($recording->recordingid, '-') + 1);
+        $meta = ['recordid' => sha1('internal' . $meetingid) . '-' . $start, 'data' => [
+            'name' => 'BBB name ' . $userid,
+            'moderator' => $moderator,
+            'joins' => ['2026-01-01T09:00:00.000+00:00'],
+            'leaves' => ['2026-01-01T09:30:00.000+00:00'],
+            'duration' => $duration,
+            'engagement' => $engagement,
+        ]];
+        return (int) $DB->insert_record('bigbluebuttonbn_logs', (object) [
+            'courseid' => $recording->courseid,
+            'bigbluebuttonbnid' => $recording->bigbluebuttonbnid,
+            'userid' => $userid,
+            'timecreated' => 1767258000,
+            'meetingid' => $meetingid,
+            'log' => 'Summary',
+            'meta' => json_encode($meta),
+        ]);
+    }
+
+    /**
+     * Insert a Played (recording view) log row.
+     *
+     * @param \stdClass $recording
+     * @param int $userid
+     * @param int $time
+     * @return int log ID
+     */
+    protected function add_played(\stdClass $recording, int $userid, int $time = 1767344400): int {
+        global $DB;
+        return (int) $DB->insert_record('bigbluebuttonbn_logs', (object) [
+            'courseid' => $recording->courseid,
+            'bigbluebuttonbnid' => $recording->bigbluebuttonbnid,
+            'userid' => $userid,
+            'timecreated' => $time,
+            'meetingid' => 'm',
+            'log' => 'Played',
+            'meta' => json_encode(['recordingid' => (int) $recording->id]),
+        ]);
+    }
 }

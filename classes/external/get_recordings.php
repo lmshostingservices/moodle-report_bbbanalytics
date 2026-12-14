@@ -21,7 +21,6 @@ use core_external\external_function_parameters;
 use core_external\external_multiple_structure;
 use core_external\external_single_structure;
 use core_external\external_value;
-use core_external\util;
 use report_bbbanalytics\local\recording_query;
 use report_bbbanalytics\table\recordings_table;
 
@@ -143,7 +142,7 @@ class get_recordings extends external_api {
         if ($value === null) {
             return null;
         }
-        return util::format_string($value, $context, true, ['escape' => false]);
+        return \report_bbbanalytics\local\export_guard::plain($value);
     }
 
     /**

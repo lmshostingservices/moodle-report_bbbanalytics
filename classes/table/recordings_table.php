@@ -19,6 +19,8 @@ namespace report_bbbanalytics\table;
 use core_table\sql_table;
 use html_writer;
 use moodle_url;
+use report_bbbanalytics\local\engagement_query;
+use report_bbbanalytics\local\export_guard;
 use report_bbbanalytics\local\recording_query;
 
 /**
@@ -32,14 +34,21 @@ class recordings_table extends sql_table {
     /** @var \context System context used for formatting strings. */
     protected $syscontext;
 
+    /** @var bool Whether class stats and session links are shown. */
+    protected $showsession = false;
+
+    /** @var array[] Class stats for the rows on this page, keyed by recording ID. */
+    protected $stats = [];
+
     /**
      * Constructor.
      *
      * @param moodle_url $baseurl page URL including the active filters
      * @param array $filters output of {@see recording_query::clean_filters()}
      * @param string $download dataformat being downloaded, or empty
+     * @param bool $showsession whether to link each row to its session engagement page
      */
-    public function __construct(moodle_url $baseurl, array $filters, string $download = '') {
+    public function __construct(moodle_url $baseurl, array $filters, string $download = '', bool $showsession = false) {
         parent::__construct('report-bbbanalytics-recordings');
 
         $this->syscontext = \context_system::instance();
@@ -70,16 +79,33 @@ class recordings_table extends sql_table {
                 'status' => get_string('col_status', 'report_bbbanalytics'),
                 'courseshortname' => get_string('col_course', 'report_bbbanalytics'),
                 'categoryname' => get_string('col_categoryname', 'report_bbbanalytics'),
-                'recordingid' => get_string('col_recordingid', 'report_bbbanalytics'),
-                'timecreated' => get_string('col_timecreated', 'report_bbbanalytics'),
-                'timemodified' => get_string('col_timemodified', 'report_bbbanalytics'),
             ];
+            if ($showsession) {
+                // Class stats replace the long recording ID and modified columns (both stay in downloads).
+                $columns += [
+                    'attendees' => get_string('kpi_attendees', 'report_bbbanalytics'),
+                    'avgduration' => get_string('col_avgduration', 'report_bbbanalytics'),
+                    'chats' => get_string('metric_chats', 'report_bbbanalytics'),
+                    'raisehand' => get_string('metric_raisehand', 'report_bbbanalytics'),
+                    'views' => get_string('col_views', 'report_bbbanalytics'),
+                    'timecreated' => get_string('col_timecreated', 'report_bbbanalytics'),
+                ];
+            } else {
+                $columns += [
+                    'recordingid' => get_string('col_recordingid', 'report_bbbanalytics'),
+                    'timecreated' => get_string('col_timecreated', 'report_bbbanalytics'),
+                    'timemodified' => get_string('col_timemodified', 'report_bbbanalytics'),
+                ];
+            }
         }
         $this->define_columns(array_keys($columns));
         $this->define_headers(array_values($columns));
 
         $this->sortable(true, 'id', SORT_DESC);
-        $this->no_sorting('statuslabel');
+        $this->showsession = $showsession;
+        foreach (['statuslabel', 'session', 'attendees', 'avgduration', 'chats', 'raisehand', 'views'] as $column) {
+            $this->no_sorting($column);
+        }
         $this->no_sorting('timecreatediso');
         $this->no_sorting('timemodifiediso');
         $this->collapsible(false);
@@ -89,8 +115,10 @@ class recordings_table extends sql_table {
         $this->set_attribute('class', 'flexible table generaltable report-bbbanalytics-table');
 
         [$where, $params] = recording_query::where($filters);
-        $this->set_sql(recording_query::fields(), recording_query::from(), $where, $params);
-        $this->set_count_sql('SELECT COUNT(1) FROM ' . recording_query::from() . ' WHERE ' . $where, $params);
+        $this->set_sql(recording_query::fields(), recording_query::from(), $where, $params + recording_query::from_params());
+        $countfrom = recording_query::count_from($filters);
+        $countparams = $countfrom === recording_query::from() ? $params + recording_query::from_params() : $params;
+        $this->set_count_sql('SELECT COUNT(1) FROM ' . $countfrom . ' WHERE ' . $where, $countparams);
 
         if ($download !== '') {
             // Settle sort preferences while the session is still open: starting a download closes it.
@@ -110,6 +138,9 @@ class recordings_table extends sql_table {
 
         if (!$this->is_downloading()) {
             parent::query_db($pagesize, $useinitialsbar);
+            if ($this->showsession && $this->rawdata) {
+                $this->stats = engagement_query::stats_for_recordings($this->rawdata);
+            }
             return;
         }
 
@@ -120,36 +151,13 @@ class recordings_table extends sql_table {
     }
 
     /**
-     * Whether the current download writes a spreadsheet-style file that could evaluate formulas.
-     *
-     * @return bool
-     */
-    protected function is_spreadsheet_download(): bool {
-        return in_array($this->download, ['csv', 'excel', 'ods'], true);
-    }
-
-    /**
      * Plain text for exports: filters applied, tags removed, formula injection neutralised.
      *
      * @param string|null $value
      * @return string
      */
     protected function export_text(?string $value): string {
-        $value = $value === null ? '' : format_string($value, true, ['context' => $this->syscontext, 'escape' => false]);
-        return $this->guard_formula($value);
-    }
-
-    /**
-     * Neutralise spreadsheet formula injection in CSV, Excel and ODS downloads.
-     *
-     * @param string $value
-     * @return string
-     */
-    protected function guard_formula(string $value): string {
-        if ($this->is_spreadsheet_download() && $value !== '' && strpbrk($value[0], "=+-@\t\r") !== false) {
-            $value = "'" . $value;
-        }
-        return $value;
+        return export_guard::name($value, (string) $this->download);
     }
 
     /**
@@ -186,7 +194,7 @@ class recordings_table extends sql_table {
      */
     public function col_recordingid($row) {
         if ($this->is_downloading()) {
-            return $this->guard_formula((string) $row->recordingid);
+            return export_guard::text((string) $row->recordingid, (string) $this->download);
         }
         return html_writer::tag('code', s($row->recordingid), ['class' => 'rba-code', 'title' => $row->recordingid]);
     }
@@ -202,7 +210,14 @@ class recordings_table extends sql_table {
             return $this->export_text($row->activityname);
         }
         $name = $this->display_name($row->activityname);
-        if (!empty($row->cmid)) {
+        if ($this->showsession) {
+            // The class stats page is the drill-down; it links on to the activity itself.
+            $name = html_writer::link(
+                new moodle_url('/report/bbbanalytics/recording.php', ['id' => $row->id]),
+                $name,
+                ['title' => get_string('viewsessionfor', 'report_bbbanalytics', (int) $row->id)]
+            );
+        } else if (!empty($row->cmid)) {
             $name = html_writer::link(new moodle_url('/mod/bigbluebuttonbn/view.php', ['id' => $row->cmid]), $name);
         }
         $meta = html_writer::span(get_string('instanceid', 'report_bbbanalytics', (int) $row->bigbluebuttonbnid), 'rba-meta');
@@ -225,6 +240,74 @@ class recordings_table extends sql_table {
             'rba-badge rba-badge--' . recording_query::status_tone($status),
             ['title' => get_string('statuscode', 'report_bbbanalytics', $status)]
         );
+    }
+
+    /**
+     * One class stat for a row, or a dash when there is no engagement data.
+     *
+     * @param \stdClass $row
+     * @param string $field
+     * @param bool $duration format as a duration
+     * @return string
+     */
+    protected function stat(\stdClass $row, string $field, bool $duration = false): string {
+        $value = $this->stats[(int) $row->id][$field] ?? null;
+        if ($value === null || ($field === 'attendees' && $value === 0)) {
+            return html_writer::span('–', 'rba-muted', ['title' => get_string('noengagementtitle', 'report_bbbanalytics')]);
+        }
+        $text = $duration ? participants_table::duration((int) $value) : recording_query::format_count((int) $value);
+        return html_writer::span($text, 'rba-num rba-nowrap');
+    }
+
+    /**
+     * Number of people in the class.
+     *
+     * @param \stdClass $row
+     * @return string
+     */
+    public function col_attendees($row) {
+        return $this->stat($row, 'attendees');
+    }
+
+    /**
+     * Average time in the class.
+     *
+     * @param \stdClass $row
+     * @return string
+     */
+    public function col_avgduration($row) {
+        return $this->stat($row, 'avgduration', true);
+    }
+
+    /**
+     * Chat messages in the class.
+     *
+     * @param \stdClass $row
+     * @return string
+     */
+    public function col_chats($row) {
+        return $this->stat($row, 'chats');
+    }
+
+    /**
+     * Hand raises in the class.
+     *
+     * @param \stdClass $row
+     * @return string
+     */
+    public function col_raisehand($row) {
+        return $this->stat($row, 'raisehand');
+    }
+
+    /**
+     * Times the recording was opened.
+     *
+     * @param \stdClass $row
+     * @return string
+     */
+    public function col_views($row) {
+        $views = (int) ($this->stats[(int) $row->id]['views'] ?? 0);
+        return html_writer::span(recording_query::format_count($views), $views ? 'rba-num' : 'rba-num rba-muted');
     }
 
     /**
@@ -289,7 +372,12 @@ class recordings_table extends sql_table {
      * @return string
      */
     public function col_timecreated($row) {
-        return $this->format_time((int) $row->timecreated);
+        $time = $this->format_time((int) $row->timecreated);
+        if ($this->showsession && !$this->is_downloading()) {
+            // The recording ID column is replaced by class stats on screen, so show the ID here.
+            $time .= html_writer::span(s($row->recordingid), 'rba-meta rba-recid', ['title' => $row->recordingid]);
+        }
+        return $time;
     }
 
     /**

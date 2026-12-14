@@ -53,13 +53,17 @@ final class access_test extends \advanced_testcase {
         $gen->enrol_user($teacher->id, $course->id, 'editingteacher');
         $gen->enrol_user($student->id, $course->id, 'student');
 
+        $system = \context_system::instance();
         $this->setAdminUser();
         $this->assertTrue($this->can_open_report());
         $this->setUser($manager);
         $this->assertTrue($this->can_open_report());
+        $this->assertTrue(has_capability('report/bbbanalytics:viewengagement', $system));
         $this->setUser($teacher);
         $this->assertFalse($this->can_open_report());
+        $this->assertFalse(has_capability('report/bbbanalytics:viewengagement', $system));
         $this->setUser($student);
         $this->assertFalse($this->can_open_report());
+        $this->assertFalse(has_capability('report/bbbanalytics:viewengagement', $system));
     }
 }

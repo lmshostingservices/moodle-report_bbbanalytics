@@ -1,0 +1,47 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template report_bbbanalytics/empty_state
+
+    Designed empty state.
+
+    Context variables required for this template:
+    * title - Heading
+    * message - Explanation
+    * hasaction - Whether to show a button
+    * actionurl - Button URL (when hasaction)
+    * actionlabel - Button label (when hasaction)
+    * inline - Render inside an existing card instead of as its own card
+
+    Example context (json):
+    {
+        "title": "No recordings yet",
+        "message": "When BigBlueButton sessions are recorded, they will appear here.",
+        "hasaction": true,
+        "actionurl": "https://example.com/report/bbbanalytics/index.php",
+        "actionlabel": "Clear filters",
+        "inline": false
+    }
+}}
+<div class="rba-empty{{^inline}} rba-card{{/inline}}">
+    <span class="rba-empty-icon" aria-hidden="true">{{#pix}} i/report, core {{/pix}}</span>
+    <h3 class="rba-empty-title">{{title}}</h3>
+    <p class="rba-empty-message">{{message}}</p>
+    {{#hasaction}}
+    <a class="btn btn-secondary rba-btn rba-btn--secondary" href="{{actionurl}}">{{actionlabel}}</a>
+    {{/hasaction}}
+</div>

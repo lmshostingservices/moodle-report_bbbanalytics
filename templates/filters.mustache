@@ -1,0 +1,106 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template report_bbbanalytics/filters
+
+    Filter bar for the recordings report. Uses GET because it only reads data.
+
+    Context variables required for this template:
+    * action - Form action URL
+    * fromdate - Created from (YYYY-MM-DD)
+    * todate - Created to (YYYY-MM-DD)
+    * sinceid - Only recordings with an ID greater than this
+    * coursesearch - Course name search text
+    * statuses - Options with value, label, selected
+    * categories - Options with value, label, selected
+    * perpages - Options with value, label, selected
+    * hasfilters - Whether any filter is active
+    * reseturl - URL that clears every filter
+
+    Example context (json):
+    {
+        "action": "https://example.com/report/bbbanalytics/index.php",
+        "fromdate": "2026-07-01",
+        "todate": "",
+        "sinceid": "",
+        "coursesearch": "SITXFSA005",
+        "statuses": [{"value": -1, "label": "All statuses", "selected": true}, {"value": 2, "label": "Processed", "selected": false}],
+        "categories": [{"value": 0, "label": "All categories", "selected": true}, {"value": 3, "label": "Hospitality", "selected": false}],
+        "perpages": [{"value": 50, "label": 50, "selected": true}],
+        "hasfilters": true,
+        "reseturl": "https://example.com/report/bbbanalytics/index.php"
+    }
+}}
+<form class="rba-card rba-filters" method="get" action="{{action}}" role="search" aria-label="{{#str}} filters, report_bbbanalytics {{/str}}">
+    <div class="rba-filters-head">
+        <h3 class="rba-section-title">{{#str}} filters, report_bbbanalytics {{/str}}</h3>
+    </div>
+    <div class="rba-filters-grid">
+        <div class="rba-field">
+            <label class="rba-label" for="rba-from">{{#str}} filter_from, report_bbbanalytics {{/str}}</label>
+            <input class="form-control rba-input" type="date" id="rba-from" name="from" value="{{fromdate}}">
+        </div>
+        <div class="rba-field">
+            <label class="rba-label" for="rba-to">{{#str}} filter_to, report_bbbanalytics {{/str}}</label>
+            <input class="form-control rba-input" type="date" id="rba-to" name="to" value="{{todate}}">
+        </div>
+        <div class="rba-field">
+            <label class="rba-label" for="rba-status">{{#str}} filter_status, report_bbbanalytics {{/str}}</label>
+            <select class="form-select custom-select rba-input rba-select" id="rba-status" name="status">
+                {{#statuses}}
+                <option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>
+                {{/statuses}}
+            </select>
+        </div>
+        <div class="rba-field">
+            <label class="rba-label" for="rba-category">{{#str}} filter_category, report_bbbanalytics {{/str}}</label>
+            <select class="form-select custom-select rba-input rba-select" id="rba-category" name="categoryid">
+                {{#categories}}
+                <option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>
+                {{/categories}}
+            </select>
+        </div>
+        <div class="rba-field rba-field--wide">
+            <label class="rba-label" for="rba-course">{{#str}} filter_course, report_bbbanalytics {{/str}}</label>
+            <div class="rba-input-icon">
+                <span class="rba-input-icon-start" aria-hidden="true">{{#pix}} i/search, core {{/pix}}</span>
+                <input class="form-control rba-input" type="search" id="rba-course" name="course" value="{{coursesearch}}"
+                    maxlength="255" placeholder="{{#str}} filter_course_placeholder, report_bbbanalytics {{/str}}">
+            </div>
+        </div>
+        <div class="rba-field">
+            <label class="rba-label" for="rba-sinceid">{{#str}} filter_sinceid, report_bbbanalytics {{/str}}</label>
+            <input class="form-control rba-input" type="number" id="rba-sinceid" name="sinceid" value="{{sinceid}}"
+                min="0" step="1" inputmode="numeric" placeholder="0" aria-describedby="rba-sinceid-help">
+            <span class="rba-help" id="rba-sinceid-help">{{#str}} filter_sinceid_help, report_bbbanalytics {{/str}}</span>
+        </div>
+        <div class="rba-field">
+            <label class="rba-label" for="rba-perpage">{{#str}} filter_perpage, report_bbbanalytics {{/str}}</label>
+            <select class="form-select custom-select rba-input rba-select" id="rba-perpage" name="perpage">
+                {{#perpages}}
+                <option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>
+                {{/perpages}}
+            </select>
+        </div>
+    </div>
+    <div class="rba-filters-actions">
+        {{#hasfilters}}
+        <a class="btn btn-secondary rba-btn rba-btn--secondary" href="{{reseturl}}">{{#str}} clearfilters, report_bbbanalytics {{/str}}</a>
+        {{/hasfilters}}
+        <button type="submit" class="btn btn-primary rba-btn rba-btn--primary">{{#str}} applyfilters, report_bbbanalytics {{/str}}</button>
+    </div>
+</form>

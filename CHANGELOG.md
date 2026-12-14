@@ -5,6 +5,7 @@
 - Web service recording and meeting IDs use the stricter PARAM_TEXT type.
 - The report pages call require_login() explicitly before the admin page setup.
 - README now has Summary and Description sections.
+- Empty thirdpartylibs.xml (no third-party code); the table sort test sets its sort through the table API.
 
 ## 1.1.0 (2026121405)
 

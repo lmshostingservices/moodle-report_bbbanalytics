@@ -49,7 +49,11 @@ final class recordings_table_test extends \advanced_testcase {
             recording_query::clean_filters($filters)
         );
         if ($sort !== '') {
-            $table->set_sortdata([['sortby' => $sort, 'sortorder' => $dir]]);
+            // Ties fall back to the oldest recording first.
+            $table->set_sortdata([
+                ['sortby' => $sort, 'sortorder' => $dir],
+                ['sortby' => 'id', 'sortorder' => SORT_ASC],
+            ]);
         }
         $table->setup();
         $table->query_db(50, false);

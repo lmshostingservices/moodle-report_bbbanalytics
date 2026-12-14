@@ -34,6 +34,7 @@ require_once($CFG->libdir . '/filelib.php');
 $id = required_param('id', PARAM_INT);
 $download = optional_param('download', '', PARAM_ALPHA);
 
+require_login(null, false);
 admin_externalpage_setup(
     'reportbbbanalytics',
     '',

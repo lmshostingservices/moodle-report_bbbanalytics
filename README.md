@@ -1,9 +1,13 @@
 # BigBlueButton recording analytics (report_bbbanalytics)
 
+## Summary
+
 An admin report for Moodle™ that lists every BigBlueButton recording on the site with its activity,
 course and course category, and shows what happened in each class: who attended and for how long, talk
 time, chat messages, hand raises, poll votes and who watched the recording. It includes summary figures,
 filters, exports and an optional read-only web service for scripts and analytics pipelines.
+
+## Description
 
 It reads data that `mod_bigbluebuttonbn` already stores, through Moodle's own database API, access
 control and web services. It changes nothing in Moodle core or in `mod_bigbluebuttonbn`, and it never

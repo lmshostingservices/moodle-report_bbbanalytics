@@ -157,7 +157,7 @@ class get_recordings extends external_api {
             'recordings' => new external_multiple_structure(
                 new external_single_structure([
                     'id' => new external_value(PARAM_INT, 'Recording database ID'),
-                    'recordingid' => new external_value(PARAM_RAW, 'BigBlueButton recording ID'),
+                    'recordingid' => new external_value(PARAM_TEXT, 'BigBlueButton recording ID'),
                     'bigbluebuttonbnid' => new external_value(PARAM_INT, 'BigBlueButton activity instance ID'),
                     'activityname' => new external_value(PARAM_TEXT, 'Activity name', VALUE_REQUIRED, null, NULL_ALLOWED),
                     'cmid' => new external_value(PARAM_INT, 'Course module ID', VALUE_REQUIRED, null, NULL_ALLOWED),

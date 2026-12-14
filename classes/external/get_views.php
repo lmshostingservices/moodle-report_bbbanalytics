@@ -88,7 +88,7 @@ class get_views extends feed_base {
                 'id' => new external_value(PARAM_INT, 'View row ID (use for incremental sync)'),
                 'recordingdbid' => $int('Recording database ID'),
                 'recordingid' => new external_value(
-                    PARAM_RAW,
+                    PARAM_TEXT,
                     'BigBlueButton recording ID',
                     VALUE_REQUIRED,
                     null,
